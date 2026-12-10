@@ -1065,7 +1065,12 @@ pub unsafe fn show_toast(state: *mut LuaState) -> Outcome {
         return Err("astral.toasts.show: at most 8 toasts per plugin".into());
     }
     let toast = start_request(|plugin| &mut plugin.toasts, plugin, state, 2);
-    host::platform("showToast", &json!([toast, spec]));
+    if matches!(
+        host::platform("showToast", &json!([toast, spec])),
+        Platform::Value(Value::Bool(false))
+    ) {
+        abandon_request(|plugin| &mut plugin.toasts, me(state), state, toast);
+    }
     unsafe { lua::lua_pushinteger(state, toast as i64) };
     Ok(1)
 }

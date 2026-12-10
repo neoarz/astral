@@ -311,10 +311,7 @@ fn scaled(value: f64) -> i64 {
 fn dispatch(method: Method, arguments: &Arguments) -> Value {
     match method {
         Method::Has => value(json!(Method::advertised(arguments.text(0)))),
-        Method::ShowToast => {
-            super::toasts::show(arguments.identifier(0), arguments.at(1));
-            done()
-        }
+        Method::ShowToast => value(json!(super::toasts::show(arguments.identifier(0), arguments.at(1)))),
         Method::CloseToast => {
             super::toasts::close(arguments.identifier(0));
             done()

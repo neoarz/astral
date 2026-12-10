@@ -2265,6 +2265,19 @@ fn gateway_readers_reconnect_an_unreadable_gateway(work: &Path) {
     stop_host();
 }
 
+fn unshown_toasts_free_their_slot(work: &Path) {
+    let root = work.join("unshown-toasts-host");
+    plugin(&root, "toaster", &manifest("astral.toaster", &["ui.toasts"]), "return true");
+    start_host(&root, developer_settings(&root), None);
+    let show_nine = "return tostring(pcall(function() for _ = 1, 9 do astral.toasts.show({ title = 'Hi' }) end end))";
+    on("showToast", |_| json!(false));
+    assert_eq!(eval("astral.toaster", show_nine), "true");
+    on("showToast", |_| json!(true));
+    assert_eq!(eval("astral.toaster", show_nine), "false");
+    on("showToast", |_| Value::Null);
+    stop_host();
+}
+
 fn plugin_conflicts(work: &Path) {
     let root = work.join("conflict-host");
     let paint = |color: &str, answer: bool| {
@@ -2366,6 +2379,7 @@ fn lua_host_scenarios() {
     plugin_secrets(&work);
     discord_read_states(&work);
     gateway_readers_reconnect_an_unreadable_gateway(&work);
+    unshown_toasts_free_their_slot(&work);
     plugin_images(&work);
     network_requests(&work);
     outgoing_message_transforms(&work);
