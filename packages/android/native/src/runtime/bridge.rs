@@ -247,6 +247,10 @@ impl Bridge for JniBridge {
                 self.with_env(crate::network::gateway_session::restart);
                 Reply::Done
             }
+            Request::ReconnectUnreadableGateway => Reply::Flag(
+                self.with_env(crate::network::gateway_session::reconnect_unreadable)
+                    .unwrap_or(false),
+            ),
             Request::EditText {
                 request,
                 title,

@@ -386,12 +386,27 @@ pub fn restart(env: &mut JNIEnv) {
         );
         return;
     }
+    reconnect(env, &current);
+}
+
+pub fn reconnect_unreadable(env: &mut JNIEnv) -> bool {
+    let Some(current) = snapshot().filter(|current| !current.uncompressed) else {
+        return false;
+    };
+    reconnect(env, &current)
+}
+
+fn reconnect(env: &mut JNIEnv, current: &Snapshot) -> bool {
     INVALIDATE_AFTER_HELLO.store(true, Ordering::Release);
     match close(env, current.socket.as_obj()) {
-        Ok(()) => log("Closed the gateway so it reconnects with the new settings"),
+        Ok(()) => {
+            log("Closed the gateway so it reconnects with the new settings");
+            true
+        }
         Err(error) => {
             let described = java::describe_failure(env, &error);
             log(&format!("Failed to close the gateway: {described}"));
+            false
         }
     }
 }

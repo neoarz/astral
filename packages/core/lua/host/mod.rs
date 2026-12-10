@@ -933,6 +933,9 @@ pub(crate) fn start_plugin(plugin: *mut Plugin) -> bool {
     }
     drop(main_span);
     trace_running();
+    if events::plugin_needs_gateway(unsafe { &*plugin }) {
+        platform("reconnectGateway", &json!([]));
+    }
     true
 }
 

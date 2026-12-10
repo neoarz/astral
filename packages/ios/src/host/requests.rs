@@ -1414,6 +1414,7 @@ fn answer(request: &Request) -> Reply {
             network::AstralRestartGatewaySession();
             Reply::Done
         }
+        Request::ReconnectUnreadableGateway => Reply::Flag(network::reconnect_unreadable_gateway()),
         Request::EditText {
             request,
             title,

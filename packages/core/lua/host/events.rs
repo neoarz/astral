@@ -332,15 +332,16 @@ pub fn needs_gateway_events() -> bool {
     let _held = host::lock();
     super::http::has_commands()
         || crate::discord::settings_override::active()
-        || host::plugins().into_iter().any(|plugin| {
-            let plugin = unsafe { &*plugin };
-            plugin.running()
-                && (plugin
-                    .event_callbacks
-                    .values()
-                    .any(|callback| matches!(callback.event, Event::Gateway | Event::MessageCreate | Event::MessageFilter))
-                    || plugin.permissions.contains(&Capability::MessagesLocal))
-        })
+        || host::plugins().into_iter().any(|plugin| plugin_needs_gateway(unsafe { &*plugin }))
+}
+
+pub fn plugin_needs_gateway(plugin: &Plugin) -> bool {
+    plugin.running()
+        && (plugin
+            .event_callbacks
+            .values()
+            .any(|callback| matches!(callback.event, Event::Gateway | Event::MessageCreate | Event::MessageFilter))
+            || plugin.permissions.contains(&Capability::MessagesLocal))
 }
 
 fn known_gateway_events(envelope: &mut Value) -> Option<String> {

@@ -99,6 +99,7 @@ pub enum Request<'a> {
     ExportBackup,
     ImportBackup,
     RestartGatewaySession,
+    ReconnectUnreadableGateway,
     EditText {
         request: u64,
         title: &'a str,

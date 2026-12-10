@@ -67,6 +67,7 @@ enum Method {
     ShareText,
     MeasureText,
     Screen,
+    ReconnectGateway,
 }
 
 impl Method {
@@ -128,6 +129,7 @@ impl Method {
             "shareText" => Method::ShareText,
             "measureText" => Method::MeasureText,
             "screen" => Method::Screen,
+            "reconnectGateway" => Method::ReconnectGateway,
             _ => return None,
         })
     }
@@ -512,6 +514,7 @@ fn dispatch(method: Method, arguments: &Arguments) -> Value {
         Method::KeepAwake => flag(&host::request(Request::KeepAwake { on: arguments.flag(0) })),
         Method::PrivacyScreen => flag(&host::request(Request::PrivacyScreen { on: arguments.flag(0) })),
         Method::SilentMode => flag(&host::request(Request::SilentMode)),
+        Method::ReconnectGateway => flag(&host::request(Request::ReconnectUnreadableGateway)),
         Method::PickDate => {
             let spec = host::json_text(arguments.at(1));
             flag(&host::request(Request::PickDate {

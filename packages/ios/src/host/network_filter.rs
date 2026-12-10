@@ -1305,9 +1305,24 @@ pub extern "C" fn AstralRestartGatewaySession() {
         app::developer_log(NEW_SESSION_LOG);
         return;
     }
+    reconnect(&task);
+}
+
+pub fn reconnect_unreadable_gateway() -> bool {
+    let Some(task) = current_task() else {
+        return false;
+    };
+    if gateway(|gateway| gateway.readable).unwrap_or(true) {
+        return false;
+    }
+    reconnect(&task);
+    true
+}
+
+fn reconnect(task: &AnyObject) {
     gateway(|gateway| gateway.invalidate_after_hello = true);
     let nothing: *mut AnyObject = core::ptr::null_mut();
-    let _: () = unsafe { msg_send![&*task, cancelWithCloseCode: GOING_AWAY, reason: nothing] };
+    let _: () = unsafe { msg_send![task, cancelWithCloseCode: GOING_AWAY, reason: nothing] };
     app::developer_log("network filter: closed the gateway so it reconnects with the new settings");
 }
 

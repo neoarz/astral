@@ -2240,6 +2240,31 @@ fn discord_read_states(work: &Path) {
     stop_host();
 }
 
+fn gateway_readers_reconnect_an_unreadable_gateway(work: &Path) {
+    let root = work.join("gateway-reader-host");
+    plugin(
+        &root,
+        "reader",
+        &manifest("astral.gateway-reader", &["messages.local"]),
+        "return true",
+    );
+    plugin(
+        &root,
+        "bystander",
+        &manifest("astral.gateway-bystander", &["storage"]),
+        "return true",
+    );
+    let reconnects = recorder::<Value>();
+    let recorded_reconnects = reconnects.clone();
+    on("reconnectGateway", move |arguments| {
+        push(&recorded_reconnects, arguments.clone());
+        json!(false)
+    });
+    start_host(&root, developer_settings(&root), None);
+    assert_eq!(recorded(&reconnects), vec![json!([])]);
+    stop_host();
+}
+
 fn plugin_conflicts(work: &Path) {
     let root = work.join("conflict-host");
     let paint = |color: &str, answer: bool| {
@@ -2340,6 +2365,7 @@ fn lua_host_scenarios() {
     plugin_conflicts(&work);
     plugin_secrets(&work);
     discord_read_states(&work);
+    gateway_readers_reconnect_an_unreadable_gateway(&work);
     plugin_images(&work);
     network_requests(&work);
     outgoing_message_transforms(&work);
