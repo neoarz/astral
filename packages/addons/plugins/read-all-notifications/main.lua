@@ -19,6 +19,7 @@ local TIMESTAMP_SHIFT = 22
 
 local acked = {}
 local latest = {}
+local toast
 
 local fn text(value)
 	return value != nil and tostring(value) or nil
@@ -75,6 +76,13 @@ local fn unread_servers()
 	return servers
 end
 
+local fn announce(content)
+	if toast then
+		toast:close()
+	end
+	toast = astral.toasts.show({ title = t("TITLE"), content = content })
+end
+
 local fn send(acks, from)
 	local batch = {}
 	for index = from, math.min(from + ACKS_PER_REQUEST - 1, #acks) do
@@ -82,7 +90,7 @@ local fn send(acks, from)
 	end
 	astral.discord.request({ method = "POST", path = "/read-states/ack-bulk", body = { read_states = batch } }, fn(response)
 		if not response.ok then
-			astral.toasts.show({ title = t("TITLE"), content = t("FAILED") })
+			announce(t("FAILED"))
 		elseif from + ACKS_PER_REQUEST <= #acks then
 			astral.time.after(REQUEST_GAP_MS, || -> send(acks, from + ACKS_PER_REQUEST))
 		end
@@ -92,7 +100,7 @@ end
 local fn read_all()
 	local servers = unread_servers()
 	if #servers == 0 then
-		astral.toasts.show({ title = t("TITLE"), content = t("NOTHING_UNREAD") })
+		announce(t("NOTHING_UNREAD"))
 		return
 	end
 	local now = now_id()
@@ -106,7 +114,7 @@ local fn read_all()
 		end
 	end
 	send(acks, 1)
-	astral.toasts.show({ title = t("TITLE"), content = t("MARKED_READ", { count = #servers }) })
+	announce(t("MARKED_READ", { count = #servers }))
 end
 
 astral.events.on(astral.Event.MessageCreate, fn(event)

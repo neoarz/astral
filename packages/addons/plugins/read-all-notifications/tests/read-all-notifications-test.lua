@@ -57,7 +57,11 @@ astral = {
 	},
 	toasts = {
 		show = fn(options)
+			options.close = fn(self)
+				self.closed = true
+			end
 			toasts[#toasts + 1] = options
+			return options
 		end,
 	},
 	events = {
@@ -125,9 +129,11 @@ assert(#request.body.read_states == 3 and request.body.read_states[1].read_state
 requests[1].respond({ ok = true, status = 204 })
 assert(#timers == 0, "stops after the last batch")
 
+local marked_toast = last_toast()
 reset()
 tap()
 assert(last_toast().content == "NOTHING_UNREAD", "remembers what it read while Discord's store catches up")
+assert(marked_toast.closed and not last_toast().closed, "replaces its last toast instead of stacking another")
 assert(#requests == 0 and #dispatched == 0)
 
 on_message({ channel_id = "20", guild_id = "2", message_id = "99999999999", from_me = false, open = false })
