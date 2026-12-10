@@ -1,6 +1,6 @@
 # Plugins
 
-86 first-party plugins for astral, each in its own folder here.
+87 first-party plugins for astral, each in its own folder here.
 
 <!-- Generated from each manifest.toml by `astral readme`. Do not edit by hand. -->
 
@@ -63,6 +63,7 @@
 - <img src="../../assets/readme-icons/user-circle-icon.svg" width="20" height="20" align="absmiddle" alt=""> [PronounDB](pronoundb/): Adds pronouns to user messages using PronounDB.
 - <img src="../../assets/readme-icons/image-icon.svg" width="20" height="20" align="absmiddle" alt=""> [Quote Card](quote-card/): Turns a message into a shareable quote image from its long-press menu, with a preview and a choice of styles before you send it.
 - <img src="../../assets/readme-icons/reaction-icon.svg" width="20" height="20" align="absmiddle" alt=""> [Reaction Avatars](reaction-avatars/): Shows the people who reacted beside each message reaction.
+- <img src="../../assets/readme-icons/checkmark-large-icon.svg" width="20" height="20" align="absmiddle" alt=""> [Read All Notifications](read-all-notifications/): Adds a button to your server list that marks every server as read at once.
 - <img src="../../assets/readme-icons/user-circle-icon.svg" width="20" height="20" align="absmiddle" alt=""> [Relationship Notifier](relationship-notifier/): Tells you when a friend removes you, a friend request is cancelled, or you're removed from a server or group DM. Friends and servers are also checked for changes while you were away.
 - <img src="../../assets/readme-icons/star-icon.svg" width="20" height="20" align="absmiddle" alt=""> [ReviewDB](reviewdb/): Leave reviews on other users' profiles and see what others think of you.
 - <img src="../../assets/readme-icons/paint-palette-icon.svg" width="20" height="20" align="absmiddle" alt=""> [Role Color Everywhere](role-color-everywhere/): Colors mentions, typing names, voice users, reaction users, poll voters, and role headers.

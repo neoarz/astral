@@ -1,0 +1,25 @@
+id = "astral.read-all-notifications"
+name = "Read All Notifications"
+description = "Adds a button to your server list that marks every server as read at once."
+version = "0.0.1"
+min_api_version = "0.1.59"
+icon = "CheckmarkLargeIcon"
+main = "main.lua"
+permissions = [
+	"ui.patch",
+	"ui.insert",
+	"ui.toasts",
+	"discord.guilds",
+	"discord.read_states",
+	"discord.api",
+	"messages.local",
+	"events.messages",
+]
+
+[[authors]]
+name = "adrian"
+id = "224617799434108928"
+
+[[authors]]
+name = "neoarz"
+id = "218675193592283137"

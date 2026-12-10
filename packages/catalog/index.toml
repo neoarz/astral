@@ -894,3 +894,13 @@ description = "Displays dashes in server channel names as spaces in the channel 
 icon = "TextIcon"
 base = "plugins/astral.dashless/"
 authors = [{ name = "Mime | N0_.q3", id = "957164619061932045" }]
+
+[[plugins]]
+id = "astral.read-all-notifications"
+name = "Read All Notifications"
+version = "0.0.1"
+min_api_version = "0.1.59"
+description = "Adds a button to your server list that marks every server as read at once."
+icon = "CheckmarkLargeIcon"
+base = "plugins/astral.read-all-notifications/"
+authors = [{ name = "adrian", id = "224617799434108928" }, { name = "neoarz", id = "218675193592283137" }]

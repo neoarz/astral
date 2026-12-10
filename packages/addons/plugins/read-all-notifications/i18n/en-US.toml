@@ -1,0 +1,5 @@
+FAILED = "Couldn't mark every server as read."
+MARKED_READ = "{count, plural, one {Marked # server as read.} other {Marked # servers as read.}}"
+NOTHING_UNREAD = "Every server is already read."
+READ_ALL = "Read All"
+TITLE = "Read All Notifications"
