@@ -44,6 +44,7 @@ fn build_store() {
         "messages",
         "relationships",
         "channel_overwrites",
+        "read_states",
     ] {
         assert!(database.execute(&format!("CREATE TABLE {table} (k TEXT PRIMARY KEY, v BLOB)")));
     }
@@ -87,6 +88,12 @@ fn build_store() {
         &json!({"recipient_ids": [OWNER, USER]}),
     );
     insert(&database, "relationships", &padded(USER), &json!({"type": 1, "nickname": "Pal"}));
+    insert(
+        &database,
+        "read_states",
+        &padded(CHANNEL),
+        &json!({"ack_message_id": MESSAGE, "last_message_id": MESSAGE, "mention_count": 0}),
+    );
     insert(
         &database,
         "channel_overwrites",
@@ -138,6 +145,7 @@ fn reads_records_and_resolves_permissions() {
     assert_eq!(channels[0].0, format!("{GUILD}:{CHANNEL}"));
     assert_eq!(discord::stored_scan("channels", "", 1).len(), 1);
     assert!(discord::stored_scan("meta", "", 10).is_empty());
+    assert_eq!(discord::stored("read_states", CHANNEL).unwrap()["ack_message_id"], MESSAGE);
     assert_eq!(discord::member_named(GUILD, "Tester").as_deref(), Some(USER));
     assert_eq!(discord::member_named(GUILD, "Test").as_deref(), Some(USER));
     assert_eq!(discord::dm_recipient_named(DM_CHANNEL, "Test").as_deref(), Some(USER));

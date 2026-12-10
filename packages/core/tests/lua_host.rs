@@ -485,7 +485,7 @@ fn plugin_api_compatibility(work: &Path) {
         &root,
         "supported",
         &supported,
-        "assert(astral.api == '0.1.56' and astral.Shape.Bars == 'bars')\nastral.on_stop = function() astral.gateway.dispatch('ASTRAL_CLEANUP', {}) end\nastral.ui.decorate(astral.Target.MessageAuthor, function() return astral.Pill('3 seconds', {colors = {0xFFF0B232, 0xFFF0B232, 0xFF949BA4}}):shaped(astral.Shape.Bars):on_press('latency') end, function() end)\n",
+        "assert(astral.api == '0.1.59' and astral.Shape.Bars == 'bars')\nastral.on_stop = function() astral.gateway.dispatch('ASTRAL_CLEANUP', {}) end\nastral.ui.decorate(astral.Target.MessageAuthor, function() return astral.Pill('3 seconds', {colors = {0xFFF0B232, 0xFFF0B232, 0xFF949BA4}}):shaped(astral.Shape.Bars):on_press('latency') end, function() end)\n",
     );
     plugin(&root, "future", &future, "return true");
     plugin(&root, "legacy", &manifest("astral.api-legacy", &[]), "return true");
@@ -526,7 +526,7 @@ fn plugin_api_compatibility(work: &Path) {
     };
     assert_eq!(find("astral.api-supported")["running"], true);
     assert_eq!(find("astral.api-supported")["minApiVersion"], "0.1.0");
-    assert_eq!(find("astral.api-supported")["apiVersion"], "0.1.56");
+    assert_eq!(find("astral.api-supported")["apiVersion"], "0.1.59");
     assert_eq!(find("astral.api-legacy")["running"], true);
     assert_eq!(find("astral.api-future")["running"], false);
     assert!(
@@ -1429,7 +1429,7 @@ fn discord_store(directory: &Path, account: &str, rows: &[(&str, String, Value)]
     use astral_core::support::sqlite_api as sqlite;
     let path = folder.join("cache.sqlite").to_string_lossy().into_owned();
     let database = sqlite::Database::open(&path, sqlite::OPEN_READWRITE | sqlite::OPEN_CREATE).expect("database");
-    for table in ["messages", "members", "channels", "guilds", "users"] {
+    for table in ["messages", "members", "channels", "guilds", "users", "read_states"] {
         assert!(database.execute(&format!("CREATE TABLE {table} (k TEXT PRIMARY KEY, v BLOB)")));
     }
     for (table, key, value) in rows {
@@ -2199,6 +2199,47 @@ fn plugin_secrets(work: &Path) {
     );
 }
 
+fn discord_read_states(work: &Path) {
+    let root = work.join("read-states-host");
+    plugin(
+        &root,
+        "reader",
+        &manifest("astral.read-states-reader", &["discord.read_states"]),
+        "return true",
+    );
+    plugin(
+        &root,
+        "outsider",
+        &manifest("astral.read-states-outsider", &["discord.guilds"]),
+        "return true",
+    );
+    discord_store(
+        &root.join("discord"),
+        "100000000000000001",
+        &[(
+            "read_states",
+            padded("200000000000000007"),
+            json!({"ack_message_id": "200000000000000010", "last_message_id": "200000000000000012", "mention_count": 1}),
+        )],
+    );
+    start_host(&root, developer_settings(&root), Some(&root.join("discord")));
+    assert_eq!(
+        eval(
+            "astral.read-states-reader",
+            "local state = astral.discord.stored('read_states', '200000000000000007') return state.ack_message_id .. ':' .. state.last_message_id .. ':' .. state.mention_count .. ':' .. #astral.discord.stored_scan('read_states')"
+        ),
+        "200000000000000010:200000000000000012:1:1"
+    );
+    assert!(
+        eval(
+            "astral.read-states-outsider",
+            "return select(2, pcall(astral.discord.stored, 'read_states', '200000000000000007'))"
+        )
+        .contains("permission 'discord.read_states'")
+    );
+    stop_host();
+}
+
 fn plugin_conflicts(work: &Path) {
     let root = work.join("conflict-host");
     let paint = |color: &str, answer: bool| {
@@ -2298,6 +2339,7 @@ fn lua_host_scenarios() {
     runtime_surface_matches_the_sdk(&work);
     plugin_conflicts(&work);
     plugin_secrets(&work);
+    discord_read_states(&work);
     plugin_images(&work);
     network_requests(&work);
     outgoing_message_transforms(&work);

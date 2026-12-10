@@ -1147,7 +1147,7 @@ fn reaction_summary(reaction: &Value) -> Option<Value> {
     Some(Value::Object(summary))
 }
 
-pub const STORED_TABLES: [&str; 12] = [
+pub const STORED_TABLES: [&str; 13] = [
     "guilds",
     "channels",
     "channel_topics",
@@ -1160,6 +1160,7 @@ pub const STORED_TABLES: [&str; 12] = [
     "relationships",
     "messages",
     "message_channels",
+    "read_states",
 ];
 const MAX_STORED_SCAN: usize = 200;
 const MAX_STORED_KEY: usize = 128;

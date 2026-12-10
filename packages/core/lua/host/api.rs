@@ -577,6 +577,7 @@ fn stored_permissions(table: &str) -> &'static [Capability] {
         "relationships" => &[Capability::DiscordRelationships],
         "messages" => &[Capability::DiscordMessages, Capability::DiscordMessagesContent],
         "message_channels" => &[Capability::DiscordMessages],
+        "read_states" => &[Capability::DiscordReadStates],
         _ => &[Capability::DiscordGuilds],
     }
 }

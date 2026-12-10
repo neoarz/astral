@@ -900,7 +900,7 @@ merge(api, {
 	end }, { __index = |_, key| -> proxy("astral.i18n." .. tostring(key)) }),
 	Color = Color,
 	Pill = Pill,
-	api = "0.1.58",
+	api = "0.1.59",
 	id = "playground",
 })
 
